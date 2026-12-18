@@ -60,7 +60,7 @@ local function toggle()
 
     -- Auto-hide floating terminal when leaving it (e.g., when nvr opens a file)
     vim.api.nvim_create_autocmd('WinLeave', {
-      buffer = state.floating.buf,
+      buf = state.floating.buf,
       callback = function()
         if vim.api.nvim_win_is_valid(state.floating.win) then
           vim.api.nvim_win_hide(state.floating.win)

@@ -6,10 +6,10 @@ local function project_root(bufnr)
   bufnr = bufnr or 0
   local fname = vim.api.nvim_buf_get_name(bufnr)
   if fname == '' then
-    return vim.loop.cwd()
+    return vim.uv.cwd()
   end
 
-  return vim.fs.root(fname, { '.git', 'pyproject.toml' }) or vim.loop.cwd()
+  return vim.fs.root(fname, { '.git', 'pyproject.toml' }) or vim.uv.cwd()
 end
 
 local function python_path_for_root(root)

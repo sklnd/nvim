@@ -1,6 +1,5 @@
 local M = {}
 
-local api = vim.api
 local keymap = vim.keymap
 
 local function preview_location_callback(_, result)
@@ -55,7 +54,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- Enable completion triggered by <c-x><c-o>
     vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
     local function desc(description)
-      return { noremap = true, silent = true, buffer = bufnr, desc = description }
+      return { noremap = true, silent = true, buf = bufnr, desc = description }
     end
     keymap.set('n', 'gD', vim.lsp.buf.declaration, desc('lsp [g]o to [D]eclaration'))
     keymap.set('n', 'gd', vim.lsp.buf.definition, desc('lsp [g]o to [d]efinition'))
@@ -75,7 +74,9 @@ vim.api.nvim_create_autocmd('LspAttach', {
     keymap.set('n', '<leader>dd', vim.lsp.buf.document_symbol, desc('lsp [dd]ocument symbol'))
     keymap.set('n', '<M-CR>', vim.lsp.buf.code_action, desc('[lsp] code action'))
     keymap.set('n', '<M-l>', vim.lsp.codelens.run, desc('[lsp] run code lens'))
-    keymap.set('n', '<leader>cr', vim.lsp.codelens.refresh, desc('lsp [c]ode lenses [r]efresh'))
+    keymap.set('n', '<leader>cr', function()
+      vim.lsp.codelens.enable(true, { bufnr = bufnr })
+    end, desc('lsp [c]ode lenses [r]efresh'))
     keymap.set('n', 'gr', vim.lsp.buf.references, desc('lsp [g]et [r]eferences'))
     keymap.set('n', '<leader>f', function()
       vim.lsp.buf.format { async = true }
@@ -92,15 +93,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     -- Auto-refresh code lenses
     if client and client.server_capabilities.codeLensProvider then
-      local group = api.nvim_create_augroup(string.format('lsp-%s-%s', bufnr, client.id), {})
-      vim.api.nvim_create_autocmd({ 'InsertLeave', 'BufWritePost', 'TextChanged' }, {
-        group = group,
-        callback = function()
-          vim.lsp.codelens.refresh { bufnr = bufnr }
-        end,
-        buffer = bufnr,
-      })
-      vim.lsp.codelens.refresh { bufnr = bufnr }
+      vim.lsp.codelens.enable(true, { bufnr = bufnr })
     end
   end,
 })

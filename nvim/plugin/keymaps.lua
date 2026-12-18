@@ -134,38 +134,41 @@ set('n', '<space>e', function()
   end
   vim.api.nvim_win_set_config(winid or 0, { focusable = true })
 end, { noremap = true, silent = true, desc = 'diagnostics floating window' })
-set('n', '[d', diagnostic.goto_prev, { noremap = true, silent = true, desc = 'previous [d]iagnostic' })
-set('n', ']d', diagnostic.goto_next, { noremap = true, silent = true, desc = 'next [d]iagnostic' })
-set('n', '[e', function()
-  diagnostic.goto_prev {
-    severity = severity.ERROR,
-  }
-end, { noremap = true, silent = true, desc = 'previous [e]rror diagnostic' })
-set('n', ']e', function()
-  diagnostic.goto_next {
-    severity = severity.ERROR,
-  }
-end, { noremap = true, silent = true, desc = 'next [e]rror diagnostic' })
-set('n', '[w', function()
-  diagnostic.goto_prev {
-    severity = severity.WARN,
-  }
-end, { noremap = true, silent = true, desc = 'previous [w]arning diagnostic' })
-set('n', ']w', function()
-  diagnostic.goto_next {
-    severity = severity.WARN,
-  }
-end, { noremap = true, silent = true, desc = 'next [w]arning diagnostic' })
-set('n', '[h', function()
-  diagnostic.goto_prev {
-    severity = severity.HINT,
-  }
-end, { noremap = true, silent = true, desc = 'previous [h]int diagnostic' })
-set('n', ']h', function()
-  diagnostic.goto_next {
-    severity = severity.HINT,
-  }
-end, { noremap = true, silent = true, desc = 'next [h]int diagnostic' })
+local function diagnostic_jump(count, sev)
+  return function()
+    diagnostic.jump {
+      count = count,
+      severity = sev,
+      on_jump = function(_, bufnr)
+        diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false }
+      end,
+    }
+  end
+end
+
+set('n', '[d', diagnostic_jump(-1), { noremap = true, silent = true, desc = 'previous [d]iagnostic' })
+set('n', ']d', diagnostic_jump(1), { noremap = true, silent = true, desc = 'next [d]iagnostic' })
+set(
+  'n',
+  '[e',
+  diagnostic_jump(-1, severity.ERROR),
+  { noremap = true, silent = true, desc = 'previous [e]rror diagnostic' }
+)
+set('n', ']e', diagnostic_jump(1, severity.ERROR), { noremap = true, silent = true, desc = 'next [e]rror diagnostic' })
+set(
+  'n',
+  '[w',
+  diagnostic_jump(-1, severity.WARN),
+  { noremap = true, silent = true, desc = 'previous [w]arning diagnostic' }
+)
+set('n', ']w', diagnostic_jump(1, severity.WARN), { noremap = true, silent = true, desc = 'next [w]arning diagnostic' })
+set(
+  'n',
+  '[h',
+  diagnostic_jump(-1, severity.HINT),
+  { noremap = true, silent = true, desc = 'previous [h]int diagnostic' }
+)
+set('n', ']h', diagnostic_jump(1, severity.HINT), { noremap = true, silent = true, desc = 'next [h]int diagnostic' })
 
 local function buf_toggle_diagnostics()
   local filter = { bufnr = api.nvim_get_current_buf() }
